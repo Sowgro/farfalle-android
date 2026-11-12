@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -19,21 +18,23 @@ fun Drawer(tabs: MutableList<TabContentViewModel>, selectedTab: TabContentViewMo
         val context = LocalContext.current
 
         DrawerActions(currentTab = selectedTab, browserControl = object : BrowserControl {
-            override fun focusSearch() {
-                TODO("Not yet implemented")
-            }
-
-            override fun showTabs() {
-                TODO("Not yet implemented")
-            }
+            override fun focusSearch() {}
+            override fun showTabs() {}
         })
         Row() {
-            Text("Tabs")
             tabs.forEach {
                 TabSelector(
                     title = it.webView.title ?: "NO TITLE",
                     preview = null,
                     onClick = { setSelectedTab(it) }
+                )
+            }
+            IconButton(
+                onClick = { tabs.add(TabContentViewModel(context)) }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.add_24px),
+                    contentDescription = "New"
                 )
             }
         }

@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,7 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             FarfalleTheme {
                 Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Main()
+                    Main(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -31,19 +32,20 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Main() {
+fun Main(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
-    val tabs: MutableList<TabContentViewModel> = mutableListOf(
-        TabContentViewModel(context),
-        TabContentViewModel(context, "https://sowgro.net/")
-    )
+    val tabs = remember(context) {
+        mutableListOf(
+            TabContentViewModel(context),
+            TabContentViewModel(context, "https://sowgro.net/")
+        )
+    }
     var selectedTab by remember {
         mutableStateOf(tabs[0]);
     }
 
-    Column() {
-
+    Column(modifier) {
         TabContent(selectedTab)
         Drawer(tabs, selectedTab, setSelectedTab = { selectedTab = it })
     }
