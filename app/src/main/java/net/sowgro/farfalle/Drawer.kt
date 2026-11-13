@@ -13,13 +13,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 
 @Composable
-fun Drawer(tabs: MutableList<TabContentViewModel>, selectedTab: TabContentViewModel, setSelectedTab: (TabContentViewModel) -> Unit) {
+fun Drawer(
+    tabs: MutableList<TabContentViewModel>,
+    selectedTab: TabContentViewModel,
+    setSelectedTab: (TabContentViewModel) -> Unit,
+    onShowTabs: () -> Unit
+) {
     Column() {
         val context = LocalContext.current
 
         DrawerActions(currentTab = selectedTab, browserControl = object : BrowserControl {
             override fun focusSearch() {}
-            override fun showTabs() {}
+            override fun showTabs() { onShowTabs() }
         })
         Row() {
             tabs.forEach {

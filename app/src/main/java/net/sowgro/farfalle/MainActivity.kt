@@ -4,17 +4,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import net.sowgro.farfalle.ui.theme.FarfalleTheme
 
 class MainActivity : ComponentActivity() {
@@ -32,11 +39,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun Main(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val sheetState = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
 
     val tabs = remember(context) {
-        mutableListOf(
+        mutableStateListOf(
             TabContentViewModel(context),
             TabContentViewModel(context, "https://sowgro.net/")
         )
@@ -45,8 +55,25 @@ fun Main(modifier: Modifier = Modifier) {
         mutableStateOf(tabs[0]);
     }
 
-    Column(modifier) {
-        TabContent(selectedTab)
-        Drawer(tabs, selectedTab, setSelectedTab = { selectedTab = it })
+    BottomSheetScaffold(
+        modifier = modifier.fillMaxSize(),
+        scaffoldState = sheetState,
+        sheetPeekHeight = 48.dp,
+        sheetDragHandle = null,
+        sheetShape = RectangleShape,
+        sheetShadowElevation = 0.dp,
+        sheetContent = {
+            Drawer(
+                tabs = tabs,
+                selectedTab = selectedTab,
+                setSelectedTab = {
+                    selectedTab = it
+                    scope.launch { sheetState.bottomSheetState.partialExpand() }
+                },
+                onShowTabs = { scope.launch { sheetState.bottomSheetState.expand() } },
+            )
+        }
+    ) { contentPadding ->
+        TabContent(selectedTab, Modifier.padding(contentPadding).fillMaxSize())
     }
 }

@@ -23,9 +23,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 
 @Composable
-fun TabContent(tabContentViewModel: TabContentViewModel) {
+fun TabContent(tabContentViewModel: TabContentViewModel, modifier: Modifier = Modifier) {
     val urlTextStyle = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
-    Column() {
+    Column(modifier) {
         BasicTextField(
             value = tabContentViewModel.webView.url ?: "",
             onValueChange = {},
@@ -68,7 +68,7 @@ fun TabContent(tabContentViewModel: TabContentViewModel) {
         key(tabContentViewModel) {
             AndroidView(
                 factory = { tabContentViewModel.webView },
-                modifier = Modifier.height(600.dp)
+                modifier = Modifier.fillMaxWidth().weight(1f)
             )
         }
     }
