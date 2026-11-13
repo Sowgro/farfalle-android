@@ -20,29 +20,11 @@ fun Drawer(
     onShowTabs: () -> Unit
 ) {
     Column() {
-        val context = LocalContext.current
-
         DrawerActions(currentTab = selectedTab, browserControl = object : BrowserControl {
             override fun focusSearch() {}
             override fun showTabs() { onShowTabs() }
         })
-        Row() {
-            tabs.forEach {
-                TabSelector(
-                    title = it.webView.title ?: "NO TITLE",
-                    preview = null,
-                    onClick = { setSelectedTab(it) }
-                )
-            }
-            IconButton(
-                onClick = { tabs.add(TabContentViewModel(context)) }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.add_24px),
-                    contentDescription = "New"
-                )
-            }
-        }
+        TabSelector(tabs, selectedTab, setSelectedTab)
     }
 }
 
