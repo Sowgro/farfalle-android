@@ -27,7 +27,7 @@ fun TabContent(tabContentViewModel: TabContentViewModel, modifier: Modifier = Mo
     val urlTextStyle = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
     Column(modifier) {
         BasicTextField(
-            value = tabContentViewModel.webView.url ?: "",
+            value = tabContentViewModel.url ?: "",
             onValueChange = {},
             singleLine = true,
             textStyle = urlTextStyle,
@@ -37,18 +37,18 @@ fun TabContent(tabContentViewModel: TabContentViewModel, modifier: Modifier = Mo
                 .padding(start = 10.dp, top = 7.5.dp, end = 10.dp, bottom = 7.5.dp),
             decorationBox = { innerTextField ->
                 Box {
-                    if (tabContentViewModel.webView.url.isNullOrEmpty()) {
+                    if (tabContentViewModel.url.isNullOrEmpty()) {
                         Text("Enter URL or search")
                     }
                     innerTextField()
                 }
             },
         )
-        if (tabContentViewModel.webView.progress < 100) {
+        if (tabContentViewModel.loadingProgress < 100) {
             LinearProgressIndicator(
                 gapSize = 0.dp,
                 drawStopIndicator = {},
-                progress = { tabContentViewModel.webView.progress.toFloat() / 100 },
+                progress = { tabContentViewModel.loadingProgress.toFloat() / 100 },
                 strokeCap = StrokeCap.Butt,
                 modifier = Modifier
                     .height(2.dp)

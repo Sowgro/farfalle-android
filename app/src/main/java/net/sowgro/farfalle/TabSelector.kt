@@ -1,6 +1,7 @@
 package net.sowgro.farfalle
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,8 +41,8 @@ fun TabSelector(
     ) {
         tabs.forEach {
             TabItem(
-                title = it.webView.title ?: "NO TITLE",
-                preview = null,
+                title = it.title ?: "NO TITLE",
+                preview = it.preview,
                 onClick = { setSelectedTab(it) },
                 isSelected = it == selectedTab
             )
@@ -85,7 +86,9 @@ private fun TabItem(title: String, preview: ImageBitmap?, onClick: () -> Unit, i
             modifier = Modifier.padding(10.dp)
         ) {
             Text("Tab")
-//            Image(bitmap = preview!!, contentDescription = "Screenshot of Tab")
+            if (preview != null) {
+                Image(bitmap = preview, contentDescription = "Screenshot of Tab")
+            }
             Text(title)
         }
     }
