@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
@@ -23,32 +24,33 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 
 @Composable
-fun TabContent(tabContentViewModel: TabContentViewModel, modifier: Modifier = Modifier) {
+fun TabContent(viewModel: TabContentViewModel, modifier: Modifier = Modifier) {
     val urlTextStyle = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
     Column(modifier) {
         BasicTextField(
-            value = tabContentViewModel.url ?: "",
+            value = viewModel.url ?: "",
             onValueChange = {},
             singleLine = true,
             textStyle = urlTextStyle,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, top = 7.5.dp, end = 10.dp, bottom = 7.5.dp),
+                .padding(start = 10.dp, top = 7.5.dp, end = 10.dp, bottom = 7.5.dp)
+                .focusRequester(viewModel.urlFocusRequester),
             decorationBox = { innerTextField ->
                 Box {
-                    if (tabContentViewModel.url.isNullOrEmpty()) {
+                    if (viewModel.url.isNullOrEmpty()) {
                         Text("Enter URL or search")
                     }
                     innerTextField()
                 }
             },
         )
-        if (tabContentViewModel.loadingProgress < 100) {
+        if (viewModel.loadingProgress < 100) {
             LinearProgressIndicator(
                 gapSize = 0.dp,
                 drawStopIndicator = {},
-                progress = { tabContentViewModel.loadingProgress.toFloat() / 100 },
+                progress = { viewModel.loadingProgress.toFloat() / 100 },
                 strokeCap = StrokeCap.Butt,
                 modifier = Modifier
                     .height(2.dp)
@@ -65,9 +67,9 @@ fun TabContent(tabContentViewModel: TabContentViewModel, modifier: Modifier = Mo
                     },
             )
         }
-        key(tabContentViewModel) {
+        key(viewModel) {
             AndroidView(
-                factory = { tabContentViewModel.webView },
+                factory = { viewModel.webView },
                 modifier = Modifier.fillMaxWidth().weight(1f)
             )
         }

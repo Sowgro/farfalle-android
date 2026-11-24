@@ -8,6 +8,7 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.ImageBitmap
 
 class TabContentViewModel(
@@ -18,6 +19,7 @@ class TabContentViewModel(
     var url: String? by mutableStateOf(null)
     var title: String? by mutableStateOf(null)
     var preview: ImageBitmap? by mutableStateOf(null)
+    val urlFocusRequester = FocusRequester()
 
     @SuppressLint("SetJavaScriptEnabled")
     val webView = WebView(context).apply {

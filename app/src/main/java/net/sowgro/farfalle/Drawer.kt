@@ -21,7 +21,7 @@ fun Drawer(
 ) {
     Column() {
         DrawerActions(currentTab = selectedTab, browserControl = object : BrowserControl {
-            override fun focusSearch() {}
+            override fun focusSearch() { selectedTab.urlFocusRequester.requestFocus() }
             override fun showTabs() { onShowTabs() }
         })
         TabSelector(tabs, selectedTab, setSelectedTab)
@@ -85,7 +85,7 @@ fun DrawerActions(browserControl: BrowserControl, currentTab: TabContentViewMode
             ) {
                 Icon(
                     painter = painterResource(R.drawable.search_24px),
-                    contentDescription = "New"
+                    contentDescription = "Focus URL"
                 )
             }
 
