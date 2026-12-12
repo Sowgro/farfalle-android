@@ -18,11 +18,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.sowgro.farfalle.ui.theme.FarfalleTheme
+import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +77,20 @@ fun Main(modifier: Modifier = Modifier) {
             )
         }
     ) { contentPadding ->
-        TabContent(selectedTab, Modifier.padding(contentPadding).fillMaxSize())
+        TabContent(
+            selectedTab,
+            Modifier
+                .clipToBounds()
+                .layout { measurable, constraints ->
+                    val content = measurable.measure(constraints)
+                    val collapsedSheetTop = content.height - contentPadding.calculateBottomPadding().toPx()
+                    layout(content.width, content.height) {
+                        val sheetTop = sheetState.bottomSheetState.requireOffset()
+                        content.placeRelative(0, (sheetTop - collapsedSheetTop).roundToInt())
+                    }
+                }
+                .padding(contentPadding)
+                .fillMaxSize()
+        )
     }
 }
