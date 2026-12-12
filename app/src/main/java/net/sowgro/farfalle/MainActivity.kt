@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ class MainActivity : ComponentActivity() {
 fun Main(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val sheetState = rememberBottomSheetScaffoldState()
+    val bottomSheetState = sheetState.bottomSheetState
     val scope = rememberCoroutineScope()
 
     val tabs = remember(context) {
@@ -65,15 +67,18 @@ fun Main(modifier: Modifier = Modifier) {
         sheetDragHandle = null,
         sheetShape = RectangleShape,
         sheetShadowElevation = 0.dp,
+        // The sheet's drag handler captures touches immediately during an animation.
+        sheetSwipeEnabled = !(bottomSheetState.isAnimationRunning &&
+            bottomSheetState.targetValue == SheetValue.Expanded),
         sheetContent = {
             Drawer(
                 tabs = tabs,
                 selectedTab = selectedTab,
                 setSelectedTab = {
                     selectedTab = it
-                    scope.launch { sheetState.bottomSheetState.partialExpand() }
+                    scope.launch { bottomSheetState.partialExpand() }
                 },
-                onShowTabs = { scope.launch { sheetState.bottomSheetState.expand() } },
+                onShowTabs = { scope.launch { bottomSheetState.expand() } },
             )
         }
     ) { contentPadding ->
@@ -85,7 +90,7 @@ fun Main(modifier: Modifier = Modifier) {
                     val content = measurable.measure(constraints)
                     val collapsedSheetTop = content.height - contentPadding.calculateBottomPadding().toPx()
                     layout(content.width, content.height) {
-                        val sheetTop = sheetState.bottomSheetState.requireOffset()
+                        val sheetTop = bottomSheetState.requireOffset()
                         content.placeRelative(0, (sheetTop - collapsedSheetTop).roundToInt())
                     }
                 }
