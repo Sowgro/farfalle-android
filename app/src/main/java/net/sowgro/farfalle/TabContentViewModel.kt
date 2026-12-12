@@ -2,6 +2,7 @@ package net.sowgro.farfalle
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -10,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
 
 class TabContentViewModel(
     context: Context,
@@ -42,5 +45,16 @@ class TabContentViewModel(
             }
         }
         loadUrl(startUrl)
+    }
+
+    fun updatePreview() {
+        val size = webView.width
+        if (size <= 0) return
+
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        canvas.translate(-webView.scrollX.toFloat(), -webView.scrollY.toFloat())
+        webView.draw(canvas)
+        preview = bitmap.asImageBitmap()
     }
 }

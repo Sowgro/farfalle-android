@@ -12,17 +12,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.sowgro.farfalle.ui.theme.FarfalleTheme
@@ -60,10 +65,26 @@ fun Main(modifier: Modifier = Modifier) {
         mutableStateOf(tabs[0]);
     }
 
+    val sheetPeekHeight = 48.dp
+    val sheetPeekHeightPx = with(LocalDensity.current) { sheetPeekHeight.toPx() }
+    var scaffoldHeight by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(bottomSheetState, sheetPeekHeightPx) {
+        snapshotFlow {
+            // The sheet can move before its target changes to Expanded.
+            scaffoldHeight > 0 &&
+                bottomSheetState.requireOffset() < scaffoldHeight - sheetPeekHeightPx
+        }.collect { drawerLifted ->
+            if (drawerLifted) selectedTab.updatePreview()
+        }
+    }
+
     BottomSheetScaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { scaffoldHeight = it.height },
         scaffoldState = sheetState,
-        sheetPeekHeight = 48.dp,
+        sheetPeekHeight = sheetPeekHeight,
         sheetDragHandle = null,
         sheetShape = RectangleShape,
         sheetShadowElevation = 0.dp,

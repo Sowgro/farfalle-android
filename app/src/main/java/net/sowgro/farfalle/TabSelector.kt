@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -85,9 +87,14 @@ private fun TabItem(title: String, preview: ImageBitmap?, onClick: () -> Unit, i
         Column(
             modifier = Modifier.padding(10.dp)
         ) {
-            Text("Tab")
             if (preview != null) {
-                Image(bitmap = preview, contentDescription = "Screenshot of Tab")
+                Image(
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.TopStart,
+                    bitmap = preview,
+                    contentDescription = "Screenshot of Tab",
+                    modifier = Modifier.weight(2f).fillMaxWidth()
+                )
             }
             Text(title)
         }
