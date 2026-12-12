@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,8 +23,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -35,13 +35,13 @@ import androidx.compose.ui.zIndex
 @Composable
 fun TabContent(viewModel: TabContentViewModel, modifier: Modifier = Modifier) {
     val urlTextStyle = TextStyle(fontSize = 18.sp, color = MaterialTheme.colorScheme.onBackground)
-    var userText: String? by remember {
+    var userText: TextFieldValue? by remember {
         mutableStateOf(null)
     }
 
     Column(modifier) {
         BasicTextField(
-            value = userText ?: viewModel.url ?: "",
+            value = userText ?: TextFieldValue(viewModel.url ?: ""),
             onValueChange = {
                 userText = it
             },
@@ -52,14 +52,20 @@ fun TabContent(viewModel: TabContentViewModel, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(start = 10.dp, top = 7.5.dp, end = 10.dp, bottom = 7.5.dp)
                 .onFocusChanged {
-                    if (!it.hasFocus) {
+                    if (it.isFocused) {
+                        val text = userText?.text ?: viewModel.url.orEmpty()
+                        userText = TextFieldValue(
+                            text = text,
+                            selection = TextRange(0, text.length),
+                        )
+                    } else if (!it.hasFocus) {
                         userText = null
                     }
                 }
                 .focusRequester(viewModel.urlFocusRequester),
             keyboardActions = KeyboardActions(
                 onAny = {
-                    viewModel.webView.loadUrl(navOrSearch(userText!!))
+                    viewModel.webView.loadUrl(navOrSearch(userText!!.text))
                 }
             ),
             decorationBox = { innerTextField ->
