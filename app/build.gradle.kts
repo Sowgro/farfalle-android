@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "net.sowgro.farfalle"
     compileSdk {
-        version = release(37)
+        version = preview("37.1")
     }
 
     defaultConfig {
@@ -38,6 +38,7 @@ android {
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

@@ -5,8 +5,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -55,6 +59,10 @@ fun Main(modifier: Modifier) {
     NavHost(
         navController = controller,
         startDestination = Screen.Browser.name,
+        enterTransition = { SystemIshTransition.enterTransition },
+        exitTransition = { SystemIshTransition.exitTransition },
+        popEnterTransition = { SystemIshTransition.popEnterTransition },
+        popExitTransition = { SystemIshTransition.popExitTransition }
     ) {
         composable(Screen.Browser.name) {
             BrowserScreen(
@@ -76,4 +84,18 @@ fun Main(modifier: Modifier) {
             )
         }
     }
+}
+
+// https://www.reddit.com/r/JetpackCompose/s/7Q5dvCvnSq
+object SystemIshTransition {
+    val slideTime = 400
+    // https://cubic-bezier.com/#.55,0,0,1
+    // val easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f) -> md.sys.motion.easing.emphasized.decelerate
+    val easing = CubicBezierEasing(0.55f, 0.0f, 0.0f, 1f)
+
+    val enterTransition = slideInHorizontally(initialOffsetX = { it }, animationSpec = tween(slideTime, easing = easing)) + fadeIn(animationSpec = tween(slideTime, easing = easing))
+    val exitTransition = slideOutHorizontally(targetOffsetX = { -it }, animationSpec = tween(slideTime, easing = easing)) + fadeOut(animationSpec = tween(slideTime, easing = easing))
+
+    val popExitTransition = slideOutHorizontally(targetOffsetX = { it }, animationSpec = tween(slideTime, easing = easing)) + fadeOut(animationSpec = tween(slideTime, easing = easing))
+    val popEnterTransition = slideInHorizontally(initialOffsetX = { -it }, animationSpec = tween(slideTime, easing = easing)) + fadeIn(animationSpec = tween(slideTime, easing = easing))
 }
