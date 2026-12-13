@@ -15,41 +15,37 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asExecutor
 import net.sowgro.farfalle2.ui.theme.FarfalleTheme
 
 enum class Screen {
     Browser,
     Bookmarks,
+    Profiles,
     Settings
 }
 
 class MainActivity : ComponentActivity() {
-    private val profile: WebViewProfile = DefaultWebViewProfile
-
-    override fun onStop() {
-        super.onStop()
-        // CookieManager.flush() blocks on disk I/O.
-        Dispatchers.IO.asExecutor().execute(profile::flushCookies)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             FarfalleTheme {
                 Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Main(modifier = Modifier.padding(innerPadding), profile = profile)
+                    Main(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -57,14 +53,37 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Main(modifier: Modifier, profile: WebViewProfile = DefaultWebViewProfile) {
-    val controller = rememberNavController()
+fun Main(modifier: Modifier) {
     val context = LocalContext.current
-    val store = remember(context) {
-        SettingsStore(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
+    val sessions = remember(context) { BrowserSessions(context) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(sessions, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) sessions.flushCookies()
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            sessions.destroy()
+        }
     }
+    val controller = rememberNavController()
+    val profiles = remember(context) {
+        ProfileStore(context.getSharedPreferences("profiles", Context.MODE_PRIVATE))
+    }
+    val active = profiles.active
+    val supported = remember { supportsWebViewProfiles() }
+    if (!supported && !active.isDefault) {
+        ProfilesScreen(
+            modifier, profiles,
+            onBack = { profiles.select(profiles.profiles.first()) },
+            supported = false
+        )
+        return
+    }
+    val store = remember(context, active) { active.settingsStore(context) }
     var settings by remember(store) { mutableStateOf(store.load()) }
-    val browser = remember(context, profile) { BrowserState(context, settings.homepage, profile) }
+    val browser = sessions.browserFor(active, settings.homepage)
 
     NavHost(
         navController = controller,
@@ -75,20 +94,26 @@ fun Main(modifier: Modifier, profile: WebViewProfile = DefaultWebViewProfile) {
         popExitTransition = { SystemIshTransition.popExitTransition }
     ) {
         composable(Screen.Browser.name) {
-            BrowserScreen(
-                modifier = modifier,
-                navController = controller,
-                browser = browser,
-                onNewTab = { browser.openTab(settings.newTabPage) }
-            )
+            key(browser) {
+                BrowserScreen(
+                    modifier = modifier,
+                    navController = controller,
+                    browser = browser,
+                    onNewTab = { browser.openTab(settings.newTabPage) }
+                )
+            }
+        }
+        composable(Screen.Profiles.name) {
+            ProfilesScreen(modifier, profiles, onBack = { controller.popBackStack() }, supported = supported)
         }
         composable(Screen.Bookmarks.name) {
-            val bookmarks = remember(context) {
-                BookmarkStore(context.getSharedPreferences("bookmarks", Context.MODE_PRIVATE))
+            val bookmarks = remember(context, active) {
+                active.bookmarkStore(context)
             }
             BookmarksScreen(
                 modifier = modifier,
                 store = bookmarks,
+                profileName = active.name,
                 currentUrl = browser.selectedTab.url,
                 currentTitle = browser.selectedTab.title,
                 onOpen = { url ->

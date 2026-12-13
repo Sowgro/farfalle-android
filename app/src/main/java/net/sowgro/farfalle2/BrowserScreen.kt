@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 
 class BrowserState(
@@ -47,6 +49,10 @@ class BrowserState(
 
     val tabs = mutableStateListOf(createTab(homepage))
     var selectedTab by mutableStateOf(tabs.first())
+
+    fun flushCookies() {
+        Dispatchers.IO.asExecutor().execute(profile::flushCookies)
+    }
 
     fun openTab(url: String) {
         val tab = createTab(url)

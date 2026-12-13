@@ -125,7 +125,10 @@ fun DrawerActions(
                     )
                     DropdownMenuItem(
                         text = { Text("Profiles") },
-                        onClick = { /* Do something... */ },
+                        onClick = {
+                            expanded = false
+                            navController.navigate(Screen.Profiles.name)
+                        }
                     )
                     DropdownMenuItem(
                         text = { Text("Bookmarks") },

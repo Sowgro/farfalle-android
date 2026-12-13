@@ -56,7 +56,8 @@ fun BookmarksScreen(
     currentUrl: String?,
     currentTitle: String?,
     onOpen: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    profileName: String? = null
 ) {
     val bookmarks = store.bookmarks
 
@@ -66,19 +67,7 @@ fun BookmarksScreen(
             .fillMaxSize()
     ) {
         Column() {
-            Row(
-                modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
-                }
-                Text(
-                    "Bookmarks",
-                    modifier = Modifier.padding(start = 12.dp),
-                    style = MaterialTheme.typography.titleLarge
-                )
-            }
+            ScreenHeader(profileName?.let { "Bookmarks · $it" } ?: "Bookmarks", onBack)
             if (currentUrl != null && URLUtil.isNetworkUrl(currentUrl)) {
                 val saved = currentUrl in bookmarks
                 Button(
@@ -110,5 +99,24 @@ fun BookmarksScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit) {
+    Row(
+        modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
+        }
+        Text(
+            title,
+            modifier = Modifier.padding(start = 12.dp),
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
