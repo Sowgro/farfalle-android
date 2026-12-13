@@ -1,28 +1,38 @@
 package net.sowgro.farfalle2
 
 import android.content.Context
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
+import androidx.compose.foundation.gestures.AnchoredDraggableState
+import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.anchoredDraggable
+import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlin.math.roundToInt
@@ -45,6 +55,14 @@ class BrowserState(
     }
 }
 
+private enum class DrawerPosition { Closed, Open }
+
+private val drawerTapAnimation = tween<Float>(durationMillis = 250)
+private val drawerFlingAnimation = spring<Float>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = 400f
+)
+
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun BrowserScreen(
@@ -53,68 +71,74 @@ fun BrowserScreen(
     browser: BrowserState,
     onNewTab: () -> Unit
 ) {
-    val sheetState = rememberBottomSheetScaffoldState()
-    val bottomSheetState = sheetState.bottomSheetState
+    val drawer = rememberSaveable(saver = AnchoredDraggableState.Saver<DrawerPosition>()) {
+        AnchoredDraggableState(DrawerPosition.Closed)
+    }
     val scope = rememberCoroutineScope()
+    val peekHeight = 48.dp
 
-    val sheetPeekHeight = 48.dp
-    val sheetPeekHeightPx = with(LocalDensity.current) { sheetPeekHeight.toPx() }
-    var scaffoldHeight by remember { mutableIntStateOf(0) }
+    fun moveDrawer(position: DrawerPosition) {
+        scope.launch { drawer.animateTo(position, drawerTapAnimation) }
+    }
 
-    LaunchedEffect(bottomSheetState, sheetPeekHeightPx) {
-        snapshotFlow {
-            // The sheet can move before its target changes to Expanded.
-            scaffoldHeight > 0 &&
-                    bottomSheetState.requireOffset() < scaffoldHeight - sheetPeekHeightPx
-        }.collect { drawerLifted ->
-            if (drawerLifted) browser.selectedTab.updatePreview()
+    LaunchedEffect(drawer) {
+        snapshotFlow { drawer.offset < 0f }.collect { lifted ->
+            if (lifted) browser.selectedTab.updatePreview()
         }
     }
 
-    BottomSheetScaffold(
-        modifier = modifier
-            .fillMaxSize()
-            .onSizeChanged { scaffoldHeight = it.height },
-        scaffoldState = sheetState,
-        sheetPeekHeight = sheetPeekHeight,
-        sheetDragHandle = null,
-        sheetShape = RectangleShape,
-        sheetShadowElevation = 0.dp,
-        // The sheet's drag handler captures touches immediately during an animation.
-        sheetSwipeEnabled = !(bottomSheetState.isAnimationRunning &&
-                bottomSheetState.targetValue == SheetValue.Expanded),
-        sheetContent = {
-            Drawer(
-                tabs = browser.tabs,
-                onNewTab = {
-                    onNewTab()
-                    scope.launch { bottomSheetState.partialExpand() }
-                },
-                selectedTab = browser.selectedTab,
-                setSelectedTab = {
-                    browser.selectedTab = it
-                    scope.launch { bottomSheetState.partialExpand() }
-                },
-                onShowTabs = { scope.launch { bottomSheetState.expand() } },
-                navController = navController
-            )
-        }
-    ) { contentPadding ->
+    Box(modifier.fillMaxSize().clipToBounds()) {
         TabContent(
             browser.selectedTab,
             onOpenLink = browser::openTab,
             modifier = Modifier
-                .clipToBounds()
-                .layout { measurable, constraints ->
-                    val content = measurable.measure(constraints)
-                    val collapsedSheetTop = content.height - contentPadding.calculateBottomPadding().toPx()
-                    layout(content.width, content.height) {
-                        val sheetTop = bottomSheetState.requireOffset()
-                        content.placeRelative(0, (sheetTop - collapsedSheetTop).roundToInt())
-                    }
-                }
-                .padding(contentPadding)
+                .offset { IntOffset(0, drawer.requireOffset().roundToInt()) }
+                .padding(bottom = peekHeight)
                 .fillMaxSize()
         )
+        Surface(
+            color = BottomSheetDefaults.ContainerColor,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
+                .fillMaxWidth()
+                .layout { measurable, constraints ->
+                    val sheet = measurable.measure(constraints)
+                    val travel = (sheet.height - peekHeight.roundToPx()).coerceAtLeast(0)
+                    // Both the page and drawer move up from the collapsed position.
+                    drawer.updateAnchors(DraggableAnchors {
+                        DrawerPosition.Closed at 0f
+                        if (travel > 0) DrawerPosition.Open at -travel.toFloat()
+                    })
+                    layout(sheet.width, sheet.height) {
+                        sheet.placeRelative(0, travel + drawer.requireOffset().roundToInt())
+                    }
+                }
+                .anchoredDraggable(
+                    state = drawer,
+                    orientation = Orientation.Vertical,
+                    // Keep tab buttons tappable while the drawer opens.
+                    enabled = !(drawer.isAnimationRunning && drawer.targetValue == DrawerPosition.Open),
+                    flingBehavior = AnchoredDraggableDefaults.flingBehavior(
+                        state = drawer,
+                        animationSpec = drawerFlingAnimation
+                    )
+                )
+        ) {
+            Drawer(
+                tabs = browser.tabs,
+                onNewTab = {
+                    onNewTab()
+                    moveDrawer(DrawerPosition.Closed)
+                },
+                selectedTab = browser.selectedTab,
+                setSelectedTab = {
+                    browser.selectedTab = it
+                    moveDrawer(DrawerPosition.Closed)
+                },
+                onShowTabs = { moveDrawer(DrawerPosition.Open) },
+                navController = navController
+            )
+        }
     }
 }
