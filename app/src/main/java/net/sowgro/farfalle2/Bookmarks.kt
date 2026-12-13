@@ -2,9 +2,12 @@ package net.sowgro.farfalle2
 
 import android.content.SharedPreferences
 import android.webkit.URLUtil
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -56,48 +59,55 @@ fun BookmarksScreen(
     onBack: () -> Unit
 ) {
     val bookmarks = store.bookmarks
-    Column(modifier) {
-        Row(
-            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
-            }
-            Text(
-                "Bookmarks",
-                modifier = Modifier.padding(start = 12.dp),
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
-        if (currentUrl != null && URLUtil.isNetworkUrl(currentUrl)) {
-            val saved = currentUrl in bookmarks
-            Button(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                enabled = !saved,
-                onClick = { store.save(currentUrl, currentTitle) }
+
+    Box (
+        modifier
+            .background(MaterialTheme.colorScheme.background)
+            .fillMaxSize()
+    ) {
+        Column() {
+            Row(
+                modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (saved) "Page bookmarked" else "Bookmark this page")
-            }
-        }
-        if (bookmarks.isEmpty()) {
-            Text("No bookmarks yet", modifier = Modifier.padding(16.dp))
-        }
-        LazyColumn {
-            val entries = bookmarks.toList().sortedBy { it.second.lowercase() }
-            items(entries, key = { it.first }) { (url, title) ->
-                ListItem(
-                    modifier = Modifier.clickable { onOpen(url) },
-                    headlineContent = {
-                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
-                    supportingContent = if (title == url) null else {
-                        { Text(url, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    },
-                    trailingContent = {
-                        TextButton(onClick = { store.remove(url) }) { Text("Remove") }
-                    }
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
+                }
+                Text(
+                    "Bookmarks",
+                    modifier = Modifier.padding(start = 12.dp),
+                    style = MaterialTheme.typography.titleLarge
                 )
+            }
+            if (currentUrl != null && URLUtil.isNetworkUrl(currentUrl)) {
+                val saved = currentUrl in bookmarks
+                Button(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    enabled = !saved,
+                    onClick = { store.save(currentUrl, currentTitle) }
+                ) {
+                    Text(if (saved) "Page bookmarked" else "Bookmark this page")
+                }
+            }
+            if (bookmarks.isEmpty()) {
+                Text("No bookmarks yet", modifier = Modifier.padding(16.dp))
+            }
+            LazyColumn {
+                val entries = bookmarks.toList().sortedBy { it.second.lowercase() }
+                items(entries, key = { it.first }) { (url, title) ->
+                    ListItem(
+                        modifier = Modifier.clickable { onOpen(url) },
+                        headlineContent = {
+                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        supportingContent = if (title == url) null else {
+                            { Text(url, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        },
+                        trailingContent = {
+                            TextButton(onClick = { store.remove(url) }) { Text("Remove") }
+                        }
+                    )
+                }
             }
         }
     }

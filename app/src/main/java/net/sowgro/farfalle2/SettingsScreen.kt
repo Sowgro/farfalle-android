@@ -1,8 +1,11 @@
 package net.sowgro.farfalle2
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -41,25 +44,31 @@ fun SettingsScreen(
     onSave: (Settings) -> Unit,
     onBack: () -> Unit
 ) {
-    Column(modifier.verticalScroll(rememberScrollState())) {
-        Row(
-            modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
+    Box (
+        modifier
+            .background(MaterialTheme.colorScheme.background)
+            .fillMaxSize()
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Row(
+                modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.arrow_back_24px), contentDescription = "Back")
+                }
+                Text(
+                    "Settings",
+                    modifier = Modifier.padding(start = 12.dp),
+                    style = MaterialTheme.typography.titleLarge
+                )
             }
-            Text(
-                "Settings",
-                modifier = Modifier.padding(start = 12.dp),
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
-        PageSetting("Homepage", settings.homepage) {
-            onSave(settings.copy(homepage = it))
-        }
-        PageSetting("New tab page", settings.newTabPage) {
-            onSave(settings.copy(newTabPage = it))
+            PageSetting("Homepage", settings.homepage) {
+                onSave(settings.copy(homepage = it))
+            }
+            PageSetting("New tab page", settings.newTabPage) {
+                onSave(settings.copy(newTabPage = it))
+            }
         }
     }
 }
