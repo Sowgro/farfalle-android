@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import net.sowgro.farfalle.ui.theme.FarfalleTheme
 import net.sowgro.farfalle.ui.theme.SettingsScreen
 
@@ -33,13 +35,21 @@ enum class Screen {
 }
 
 class MainActivity : ComponentActivity() {
+    private val profile: WebViewProfile = DefaultWebViewProfile
+
+    override fun onStop() {
+        super.onStop()
+        // CookieManager.flush() blocks on disk I/O.
+        Dispatchers.IO.asExecutor().execute(profile::flushCookies)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             FarfalleTheme {
                 Scaffold( modifier = Modifier.fillMaxSize() ) { innerPadding ->
-                    Main(modifier = Modifier.padding(innerPadding))
+                    Main(modifier = Modifier.padding(innerPadding), profile = profile)
                 }
             }
         }
@@ -47,14 +57,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun Main(modifier: Modifier) {
+fun Main(modifier: Modifier, profile: WebViewProfile = DefaultWebViewProfile) {
     val controller = rememberNavController()
     val context = LocalContext.current
     val store = remember(context) {
         SettingsStore(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
     }
     var settings by remember(store) { mutableStateOf(store.load()) }
-    val browser = remember(context) { BrowserState(context, settings.homepage) }
+    val browser = remember(context, profile) { BrowserState(context, settings.homepage, profile) }
 
     NavHost(
         navController = controller,
@@ -69,7 +79,7 @@ fun Main(modifier: Modifier) {
                 modifier = modifier,
                 navController = controller,
                 browser = browser,
-                onNewTab = { browser.openTab(context, settings.newTabPage) }
+                onNewTab = { browser.openTab(settings.newTabPage) }
             )
         }
         composable(Screen.Settings.name) {

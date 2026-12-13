@@ -1,7 +1,6 @@
 package net.sowgro.farfalle
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Canvas
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -15,7 +14,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.createBitmap
 
 class TabContentViewModel(
-    context: Context,
+    view: WebView,
     startUrl: String
 ) {
     var loadingProgress: Int by mutableStateOf(0)
@@ -25,7 +24,8 @@ class TabContentViewModel(
     val urlFocusRequester = FocusRequester()
 
     @SuppressLint("SetJavaScriptEnabled")
-    val webView = WebView(context).apply {
+    val webView = view.apply {
+        settings.domStorageEnabled = true
         settings.javaScriptEnabled = true
         webViewClient = object : WebViewClient() {
             override fun doUpdateVisitedHistory(view: WebView?, url: String?, isReload: Boolean) {

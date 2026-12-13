@@ -28,12 +28,18 @@ import androidx.navigation.NavController
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-class BrowserState(context: Context, homepage: String) {
-    val tabs = mutableStateListOf(TabContentViewModel(context, homepage))
+class BrowserState(
+    private val context: Context,
+    homepage: String,
+    private val profile: WebViewProfile
+) {
+    private fun createTab(url: String) = TabContentViewModel(profile.createWebView(context), url)
+
+    val tabs = mutableStateListOf(createTab(homepage))
     var selectedTab by mutableStateOf(tabs.first())
 
-    fun openTab(context: Context, url: String) {
-        val tab = TabContentViewModel(context, url)
+    fun openTab(url: String) {
+        val tab = createTab(url)
         tabs.add(tab)
         selectedTab = tab
     }
