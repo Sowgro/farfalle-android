@@ -23,6 +23,7 @@ import androidx.navigation.NavController
 fun Drawer(
     tabs: List<TabContentViewModel>,
     onNewTab: () -> Unit,
+    onRemoveTab: (TabContentViewModel) -> Unit,
     selectedTab: TabContentViewModel,
     setSelectedTab: (TabContentViewModel) -> Unit,
     onShowTabs: () -> Unit,
@@ -33,7 +34,7 @@ fun Drawer(
             override fun focusSearch() { selectedTab.urlFocusRequester.requestFocus() }
             override fun showTabs() { onShowTabs() }
         }, navController = navController)
-        TabSelector(tabs, onNewTab, selectedTab, setSelectedTab)
+        TabSelector(tabs, onNewTab, onRemoveTab, selectedTab, setSelectedTab)
     }
 }
 

@@ -59,6 +59,15 @@ class BrowserState(
         tabs.add(tab)
         selectedTab = tab
     }
+
+    fun removeTab(t: TabContentViewModel) {
+        if (tabs.size <= 1) {
+            return
+        }
+        val prevIndex = tabs.indexOf(t)
+        tabs.remove(t)
+        selectedTab = tabs.getOrNull(prevIndex - 1) ?: tabs[0]
+    }
 }
 
 private enum class DrawerPosition { Closed, Open }
@@ -136,6 +145,9 @@ fun BrowserScreen(
                 onNewTab = {
                     onNewTab()
                     moveDrawer(DrawerPosition.Closed)
+                },
+                onRemoveTab = {
+                    browser.removeTab(it)
                 },
                 selectedTab = browser.selectedTab,
                 setSelectedTab = {

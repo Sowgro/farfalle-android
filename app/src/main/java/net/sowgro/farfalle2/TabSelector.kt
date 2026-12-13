@@ -2,6 +2,7 @@ package net.sowgro.farfalle2
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 fun TabSelector(
     tabs: List<TabContentViewModel>,
     onNewTab: () -> Unit,
+    onRemoveTab: (TabContentViewModel) -> Unit,
     selectedTab: TabContentViewModel,
     setSelectedTab: (TabContentViewModel) -> Unit,
 ) {
@@ -44,6 +46,7 @@ fun TabSelector(
                 title = it.title ?: "NO TITLE",
                 preview = it.preview,
                 onClick = { setSelectedTab(it) },
+                onLongClick = { onRemoveTab(it) },
                 isSelected = it == selectedTab
             )
         }
@@ -65,9 +68,14 @@ fun TabSelector(
 }
 
 @Composable
-private fun TabItem(title: String, preview: ImageBitmap?, onClick: () -> Unit, isSelected: Boolean) {
+private fun TabItem(
+    title: String,
+    preview: ImageBitmap?,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    isSelected: Boolean
+) {
     Card(
-        onClick = onClick,
         elevation = CardDefaults.cardElevation(2.dp),
         border = if (isSelected) {
             BorderStroke(
@@ -81,6 +89,10 @@ private fun TabItem(title: String, preview: ImageBitmap?, onClick: () -> Unit, i
             .width(200.dp)
             .height(200.dp)
             .padding(10.dp)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
     ) {
         Column(
             modifier = Modifier.padding(10.dp)
