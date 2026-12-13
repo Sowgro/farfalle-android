@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "net.sowgro.farfalle"
+    namespace = "net.sowgro.farfalle2"
     compileSdk {
         version = preview("37.1")
     }
 
     defaultConfig {
-        applicationId = "net.sowgro.farfalle"
+        applicationId = "net.sowgro.farfalle2"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
