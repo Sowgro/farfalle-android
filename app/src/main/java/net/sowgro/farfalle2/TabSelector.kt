@@ -106,7 +106,7 @@ private fun TabItem(
                     modifier = Modifier.weight(2f).fillMaxWidth()
                 )
             }
-            Text(title)
+            Text(title, maxLines = 1)
         }
     }
 }
