@@ -27,7 +27,6 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import net.sowgro.farfalle2.ui.theme.FarfalleTheme
-import net.sowgro.farfalle2.ui.theme.SettingsScreen
 
 enum class Screen {
     Browser,
