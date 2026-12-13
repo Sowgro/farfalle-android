@@ -16,13 +16,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavController
 
 @Composable
 fun Drawer(
-    tabs: MutableList<TabContentViewModel>,
+    tabs: List<TabContentViewModel>,
+    onNewTab: () -> Unit,
     selectedTab: TabContentViewModel,
     setSelectedTab: (TabContentViewModel) -> Unit,
     onShowTabs: () -> Unit,
@@ -33,7 +33,7 @@ fun Drawer(
             override fun focusSearch() { selectedTab.urlFocusRequester.requestFocus() }
             override fun showTabs() { onShowTabs() }
         }, navController = navController)
-        TabSelector(tabs, selectedTab, setSelectedTab)
+        TabSelector(tabs, onNewTab, selectedTab, setSelectedTab)
     }
 }
 
@@ -48,8 +48,6 @@ fun DrawerActions(
     currentTab: TabContentViewModel,
     navController: NavController
 ) {
-    val context = LocalContext.current
-
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier.fillMaxWidth()
@@ -120,7 +118,10 @@ fun DrawerActions(
                 ) {
                     DropdownMenuItem(
                         text = { Text("Settings") },
-                        onClick = { navController.navigate(Screen.Settings.name) }
+                        onClick = {
+                            expanded = false
+                            navController.navigate(Screen.Settings.name)
+                        }
                     )
                     DropdownMenuItem(
                         text = { Text("Profile") },

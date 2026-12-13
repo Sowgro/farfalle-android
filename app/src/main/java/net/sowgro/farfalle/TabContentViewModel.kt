@@ -16,7 +16,7 @@ import androidx.core.graphics.createBitmap
 
 class TabContentViewModel(
     context: Context,
-    startUrl: String = "https://google.com/"
+    startUrl: String
 ) {
     var loadingProgress: Int by mutableStateOf(0)
     var url: String? by mutableStateOf(null)

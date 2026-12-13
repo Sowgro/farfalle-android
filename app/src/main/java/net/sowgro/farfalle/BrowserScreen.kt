@@ -1,5 +1,6 @@
 package net.sowgro.farfalle
 
+import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BottomSheetScaffold
@@ -21,30 +22,34 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+class BrowserState(context: Context, homepage: String) {
+    val tabs = mutableStateListOf(TabContentViewModel(context, homepage))
+    var selectedTab by mutableStateOf(tabs.first())
+
+    fun openTab(context: Context, url: String) {
+        val tab = TabContentViewModel(context, url)
+        tabs.add(tab)
+        selectedTab = tab
+    }
+}
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun BrowserScreen(modifier: Modifier = Modifier, navController: NavController) {
-    val context = LocalContext.current
+fun BrowserScreen(
+    modifier: Modifier = Modifier,
+    navController: NavController,
+    browser: BrowserState,
+    onNewTab: () -> Unit
+) {
     val sheetState = rememberBottomSheetScaffoldState()
     val bottomSheetState = sheetState.bottomSheetState
     val scope = rememberCoroutineScope()
-
-    val tabs = remember(context) {
-        mutableStateListOf(
-            TabContentViewModel(context),
-            TabContentViewModel(context, "https://sowgro.net/")
-        )
-    }
-    var selectedTab by remember {
-        mutableStateOf(tabs[0]);
-    }
 
     val sheetPeekHeight = 48.dp
     val sheetPeekHeightPx = with(LocalDensity.current) { sheetPeekHeight.toPx() }
@@ -56,7 +61,7 @@ fun BrowserScreen(modifier: Modifier = Modifier, navController: NavController) {
             scaffoldHeight > 0 &&
                     bottomSheetState.requireOffset() < scaffoldHeight - sheetPeekHeightPx
         }.collect { drawerLifted ->
-            if (drawerLifted) selectedTab.updatePreview()
+            if (drawerLifted) browser.selectedTab.updatePreview()
         }
     }
 
@@ -74,10 +79,14 @@ fun BrowserScreen(modifier: Modifier = Modifier, navController: NavController) {
                 bottomSheetState.targetValue == SheetValue.Expanded),
         sheetContent = {
             Drawer(
-                tabs = tabs,
-                selectedTab = selectedTab,
+                tabs = browser.tabs,
+                onNewTab = {
+                    onNewTab()
+                    scope.launch { bottomSheetState.partialExpand() }
+                },
+                selectedTab = browser.selectedTab,
                 setSelectedTab = {
-                    selectedTab = it
+                    browser.selectedTab = it
                     scope.launch { bottomSheetState.partialExpand() }
                 },
                 onShowTabs = { scope.launch { bottomSheetState.expand() } },
@@ -86,7 +95,7 @@ fun BrowserScreen(modifier: Modifier = Modifier, navController: NavController) {
         }
     ) { contentPadding ->
         TabContent(
-            selectedTab,
+            browser.selectedTab,
             Modifier
                 .clipToBounds()
                 .layout { measurable, constraints ->

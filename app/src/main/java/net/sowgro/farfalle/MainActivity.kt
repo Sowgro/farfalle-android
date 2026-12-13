@@ -1,15 +1,22 @@
 package net.sowgro.farfalle
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -38,16 +45,35 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Main(modifier: Modifier) {
     val controller = rememberNavController()
+    val context = LocalContext.current
+    val store = remember(context) {
+        SettingsStore(context.getSharedPreferences("settings", Context.MODE_PRIVATE))
+    }
+    var settings by remember(store) { mutableStateOf(store.load()) }
+    val browser = remember(context) { BrowserState(context, settings.homepage) }
 
     NavHost(
         navController = controller,
-        startDestination = Screen.Browser.name
+        startDestination = Screen.Browser.name,
     ) {
         composable(Screen.Browser.name) {
-            BrowserScreen(modifier, navController = controller)
+            BrowserScreen(
+                modifier = modifier,
+                navController = controller,
+                browser = browser,
+                onNewTab = { browser.openTab(context, settings.newTabPage) }
+            )
         }
         composable(Screen.Settings.name) {
-            SettingsScreen(modifier)
+            SettingsScreen(
+                modifier = modifier,
+                settings = settings,
+                onSave = {
+                    store.save(it)
+                    settings = it
+                },
+                onBack = { controller.popBackStack() }
+            )
         }
     }
 }

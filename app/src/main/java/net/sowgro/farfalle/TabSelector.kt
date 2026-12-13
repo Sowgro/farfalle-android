@@ -23,18 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun TabSelector(
-    tabs: MutableList<TabContentViewModel>,
+    tabs: List<TabContentViewModel>,
+    onNewTab: () -> Unit,
     selectedTab: TabContentViewModel,
     setSelectedTab: (TabContentViewModel) -> Unit,
 ) {
-    val context = LocalContext.current
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.horizontalScroll(
@@ -50,7 +48,7 @@ fun TabSelector(
             )
         }
         IconButton(
-            onClick = { tabs.add(TabContentViewModel(context)) },
+            onClick = onNewTab,
             colors = IconButtonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
