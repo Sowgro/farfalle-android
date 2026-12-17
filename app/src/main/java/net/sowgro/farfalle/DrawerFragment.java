@@ -3,6 +3,8 @@ package net.sowgro.farfalle;
 import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
@@ -11,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -55,9 +58,12 @@ public class DrawerFragment extends Fragment {
         Button showTabs = v.findViewById(R.id.show_tabs);
         showTabs.setOnClickListener(a -> tabs.setDrawerState(BottomSheetBehavior.STATE_EXPANDED));
 
-        Button menu = v.findViewById(R.id.menu);
-        menu.setOnClickListener(a ->
-                Toast.makeText(container.getContext(), "Not Implemented", Toast.LENGTH_SHORT).show());
+        Button menuButton = v.findViewById(R.id.menu);
+        menuButton.setOnClickListener(a -> {
+            var popup = new PopupMenu(this.getContext(), menuButton);
+            popup.getMenuInflater().inflate(R.menu.menu_main, popup.getMenu());
+            popup.show();
+        });
 
         RecyclerView recyclerView = v.findViewById(R.id.tabs);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext(), LinearLayoutManager.HORIZONTAL, false));
