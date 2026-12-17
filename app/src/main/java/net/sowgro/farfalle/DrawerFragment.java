@@ -16,6 +16,8 @@ import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+
 /**
  * The layout for the drawer containing toolbar and tab selector
  */
@@ -49,6 +51,9 @@ public class DrawerFragment extends Fragment {
             InputMethodManager imm = (InputMethodManager) container.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
             imm.showSoftInput(urlBar, InputMethodManager.SHOW_IMPLICIT);
         });
+
+        Button showTabs = v.findViewById(R.id.show_tabs);
+        showTabs.setOnClickListener(a -> tabs.setDrawerState(BottomSheetBehavior.STATE_EXPANDED));
 
         Button menu = v.findViewById(R.id.menu);
         menu.setOnClickListener(a ->
