@@ -14,6 +14,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.databinding.ObservableField;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
+import androidx.webkit.WebViewCompat;
 
 import android.os.Handler;
 import android.view.ContextMenu;
@@ -40,15 +41,15 @@ public class TabFragment extends Fragment {
     ObservableField<Bitmap> preview = new ObservableField<>(null);
     ObservableField<String> title = new ObservableField<>("");
     private final String url;
-    private final TabService tabs;
+    private final FarfContext tabs;
     private final Context context;
     private final SharedPreferences pref;
 
     @SuppressLint("SetJavaScriptEnabled")
-    public TabFragment(Context context, String url) {
+    public TabFragment(Context context, FarfContext tabs, String url) {
         this.context = context;
         this.url = url;
-        this.tabs = TabService.INSTANCE;
+        this.tabs = tabs;
         webView = new WebView(context);
         webView.getSettings().setJavaScriptEnabled(true);
 
@@ -59,6 +60,10 @@ public class TabFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.fragment_tab_content, container, false);
         super.onCreate(savedInstanceState);
+
+        if (tabs.getProfileId() != null) {
+            WebViewCompat.setProfile(webView, tabs.getProfileId());
+        }
 
         ConstraintLayout constraintLayout = v.findViewById(R.id.root);
         progressBar = v.findViewById(R.id.progressBar);
@@ -168,7 +173,7 @@ public class TabFragment extends Fragment {
 
             contextMenu.add("Open in new tab...").setOnMenuItemClickListener((m) -> {
                 var url = result.getExtra();
-                tabs.addTab(new TabFragment(context, url));
+                tabs.addTab(new TabFragment(context, tabs, url));
                 return true;
             });
 

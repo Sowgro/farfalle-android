@@ -10,16 +10,21 @@ import java.util.function.Consumer;
 /**
  * Maintains the list of tabs, selected tab and a few tab actions
  */
-public class TabService {
-
-    public static final TabService INSTANCE = new TabService();
+public class FarfContext {
 
     private final ObservableField<Integer> selectedIndex = new ObservableField<>(0);
     private final ObservableArrayList<TabFragment> tabList = new ObservableArrayList<>();
     private Consumer<Integer> DrawerStateSetter = null;
     private Consumer<Integer> onScrollToIndexListener = null;
+    private final String profile_id;
 
-    private TabService() {}
+    public FarfContext(String profileId) {
+        profile_id = profileId;
+    }
+
+    public String getProfileId() {
+        return profile_id;
+    }
 
     public TabFragment getTab(int index) {
         return tabList.get(index);

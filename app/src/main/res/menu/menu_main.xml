@@ -1,16 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:title="Settings"/>
-    <item android:title="Bookmarks"/>
-    <item android:title="Extensions"/>
-    <item android:title="History"/>
-    <item android:title="Profiles">
-        <menu>
-            <group android:checkableBehavior="single">
-                <item android:title="Default" android:checked="true"/>
-                <item android:title="School" />
-                <item android:title="Private" />
-            </group>
-        </menu>
+    <item android:title="Settings" android:id="@+id/settings"/>
+    <item android:title="Bookmarks" android:enabled="false"/>
+    <item android:title="Extensions" android:enabled="false"/>
+    <item android:title="History" android:enabled="false"/>
+    <item android:title="Profiles" android:id="@+id/profiles">
+        <menu></menu>
     </item>
 </menu>

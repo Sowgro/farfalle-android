@@ -51,6 +51,8 @@ dependencies {
     implementation(libs.coordinatorlayout)
     implementation(libs.cardview)
     implementation(libs.databinding.runtime)
+    implementation(libs.webkit)
+    implementation(libs.gson)
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

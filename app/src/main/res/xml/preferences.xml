@@ -2,21 +2,32 @@
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <EditTextPreference
-        app:key="homepage_url"
-        app:title="Homepage URL"
-        app:defaultValue="https://farfalle.sowgro.net/home/"
-        app:useSimpleSummaryProvider="true"/>
+    <PreferenceCategory app:title="URLs">
+        <EditTextPreference
+            app:key="homepage_url"
+            app:title="Homepage URL"
+            app:defaultValue="https://farfalle.sowgro.net/home/"
+            app:useSimpleSummaryProvider="true"/>
 
-    <EditTextPreference
-        app:key="newtab_url"
-        app:title="New Tab URL"
-        app:defaultValue="https://google.com/"
-        app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            app:key="newtab_url"
+            app:title="New Tab URL"
+            app:defaultValue="https://google.com/"
+            app:useSimpleSummaryProvider="true"/>
 
-    <EditTextPreference
-        app:key="search_engine_url"
-        app:title="Search Engine URL"
-        app:defaultValue="https://google.com/search?q="
-        app:useSimpleSummaryProvider="true"/>
+        <EditTextPreference
+            app:key="search_engine_url"
+            app:title="Search Engine URL"
+            app:defaultValue="https://google.com/search?q="
+            app:useSimpleSummaryProvider="true"/>
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Profiles" app:key="profiles_category">
+        <Preference
+            app:key="new_profile"
+            app:title="New Profile..."
+            app:icon="@drawable/add_24px"/>
+    </PreferenceCategory>
+
+
 </androidx.preference.PreferenceScreen>

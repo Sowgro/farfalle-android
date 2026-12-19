@@ -6,11 +6,11 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 public class ContentAdapter extends FragmentStateAdapter {
-    private final TabService tabs;
+    private final FarfContext tabs;
 
-    public ContentAdapter(@NonNull FragmentActivity fragmentActivity) {
+    public ContentAdapter(@NonNull FragmentActivity fragmentActivity, FarfContext tabs) {
         super(fragmentActivity);
-        this.tabs = TabService.INSTANCE;
+        this.tabs = tabs;
         Util.connectList(tabs.tabListProperty(), this);
     }
 

@@ -17,10 +17,10 @@ import com.google.android.material.card.MaterialCardView;
  */
 public class SelectorAdapter extends RecyclerView.Adapter<SelectorAdapter.ViewHolder> {
 
-    private final TabService tabs;
+    private final FarfContext tabs;
 
-    SelectorAdapter() {
-        this.tabs = TabService.INSTANCE;
+    SelectorAdapter(FarfContext tabs) {
+        this.tabs = tabs;
         Util.connectList(tabs.tabListProperty(), this);
     }
 

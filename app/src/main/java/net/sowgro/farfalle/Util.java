@@ -8,6 +8,14 @@ import androidx.databinding.ObservableList;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
 public class Util {
 
     public interface ConnectCallback<T> {
@@ -101,6 +109,23 @@ public class Util {
                 adapter.notifyItemRangeRemoved(positionStart, itemCount);
             }
         });
+    }
+
+    public static class ProfileParser {
+        public static List<Profile> DEFAULT = List.of(new Profile(null, "Default"));
+        private static Gson gson = new Gson();
+
+        public static List<Profile> parse(String in) {
+            if (in == null) {
+                return new ArrayList<>(DEFAULT);
+            }
+
+            return new ArrayList<>(gson.fromJson(in, new TypeToken<List<Profile>>() {}.getType()));
+        }
+
+        public static String serialize(List<Profile> in) {
+            return gson.toJson(in);
+        }
     }
 
 }

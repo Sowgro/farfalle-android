@@ -18,11 +18,11 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
  */
 public class FooterAdapter extends RecyclerView.Adapter<FooterAdapter.ViewHolder> {
 
-    private final TabService tabs;
+    private final FarfContext tabs;
     private final SharedPreferences pref;
 
-    public FooterAdapter(Context context) {
-        tabs = TabService.INSTANCE;
+    public FooterAdapter(Context context, FarfContext tabs) {
+        this.tabs = tabs;
         pref = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
@@ -37,7 +37,7 @@ public class FooterAdapter extends RecyclerView.Adapter<FooterAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.button.setOnClickListener((a) -> {
-            TabFragment t = new TabFragment(a.getContext(), pref.getString("newtab_url", null));
+            TabFragment t = new TabFragment(a.getContext(), tabs, pref.getString("newtab_url", null));
             int pos = tabs.addTab(t);
             tabs.setSelectedIndex(pos);
             tabs.scrollToIndex(pos);

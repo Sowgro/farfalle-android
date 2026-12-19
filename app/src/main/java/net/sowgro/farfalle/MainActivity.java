@@ -16,20 +16,25 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
+import java.util.Set;
+
 /**
  * The main activity which holds a viewpager2 for the tabs and the bottom drawer
  */
 public class MainActivity extends AppCompatActivity {
 
-    private final TabService tabs;
+    private FarfContext tabs;
     private Insets systemBars;
-
-    public MainActivity() {
-        this.tabs = TabService.INSTANCE;
-    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        String profileId = null;
+        if (getIntent().getExtras() != null) {
+            profileId = getIntent().getExtras().getString("profile");
+        }
+        this.tabs = new FarfContext(profileId);
+
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -40,11 +45,11 @@ public class MainActivity extends AppCompatActivity {
         });
 
         SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this.getApplicationContext());
-        tabs.addTab(new TabFragment(this, pref.getString("homepage_url", null)));
+        tabs.addTab(new TabFragment(this, tabs, pref.getString("homepage_url", null)));
 
         // bind actions
         ViewPager2 viewPager2 = findViewById(R.id.top);
-        viewPager2.setAdapter(new ContentAdapter(this));
+        viewPager2.setAdapter(new ContentAdapter(this, tabs));
         viewPager2.setUserInputEnabled(false);
         Util.connect(tabs.selectedIndexProperty(), viewPager2::setCurrentItem);
         viewPager2.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -54,7 +59,12 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        getSupportFragmentManager().beginTransaction()
+                .setReorderingAllowed(true)
+                .add(R.id.bottom, new DrawerFragment(tabs))
+                .commit();
         FragmentContainerView fragmentView = findViewById(R.id.bottom);
+
         BottomSheetBehavior<FragmentContainerView> bottomSheetBehavior = BottomSheetBehavior.from(fragmentView);
         bottomSheetBehavior.setPeekHeight(fragmentView.getHeight() + 10);
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
