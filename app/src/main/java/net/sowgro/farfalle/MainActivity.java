@@ -1,5 +1,6 @@
 package net.sowgro.farfalle;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 
@@ -10,6 +11,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.FragmentContainerView;
+import androidx.preference.PreferenceManager;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -37,7 +39,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        tabs.addTab(new TabFragment(this, TabFragment.HOME_PAGE));
+        SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this.getApplicationContext());
+        tabs.addTab(new TabFragment(this, pref.getString("homepage_url", null)));
 
         // bind actions
         ViewPager2 viewPager2 = findViewById(R.id.top);

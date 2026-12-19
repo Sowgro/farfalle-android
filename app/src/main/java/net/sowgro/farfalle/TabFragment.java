@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import android.os.Bundle;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.databinding.ObservableField;
 import androidx.fragment.app.Fragment;
+import androidx.preference.PreferenceManager;
 
 import android.os.Handler;
 import android.view.ContextMenu;
@@ -31,9 +33,6 @@ import android.widget.ProgressBar;
  */
 public class TabFragment extends Fragment {
 
-    public static final String SEARCH_ENGINE = "https://google.com/search?q=";
-    public static final String HOME_PAGE = "https://google.com/";
-
     WebView webView;
     EditText urlBar;
     ProgressBar progressBar;
@@ -43,6 +42,7 @@ public class TabFragment extends Fragment {
     private final String url;
     private final TabService tabs;
     private final Context context;
+    private final SharedPreferences pref;
 
     @SuppressLint("SetJavaScriptEnabled")
     public TabFragment(Context context, String url) {
@@ -51,6 +51,8 @@ public class TabFragment extends Fragment {
         this.tabs = TabService.INSTANCE;
         webView = new WebView(context);
         webView.getSettings().setJavaScriptEnabled(true);
+
+        pref = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
     @Override
@@ -156,7 +158,7 @@ public class TabFragment extends Fragment {
                 return "http://"+s;
             }
         } else {
-            return SEARCH_ENGINE + s.replace(" ", "%20");
+            return pref.getString("search_engine_url", null) + s.replace(" ", "%20");
         }
     }
 

@@ -1,15 +1,14 @@
 package net.sowgro.farfalle;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -62,17 +61,30 @@ public class DrawerFragment extends Fragment {
         menuButton.setOnClickListener(a -> {
             var popup = new PopupMenu(this.getContext(), menuButton);
             popup.getMenuInflater().inflate(R.menu.menu_main, popup.getMenu());
+            popup.setOnMenuItemClickListener(this::onMenuClick);
             popup.show();
         });
 
         RecyclerView recyclerView = v.findViewById(R.id.tabs);
         recyclerView.setLayoutManager(new LinearLayoutManager(this.getContext(), LinearLayoutManager.HORIZONTAL, false));
-        recyclerView.setAdapter(new ConcatAdapter(new SelectorAdapter(), new FooterAdapter()));
+        recyclerView.setAdapter(new ConcatAdapter(new SelectorAdapter(), new FooterAdapter(this.getContext())));
         tabs.setOnScrollToIndexListener((value) ->
                 ((LinearLayoutManager) recyclerView.getLayoutManager())
                 .scrollToPositionWithOffset(value, 5)
         );
 
         return v;
+    }
+
+    private boolean onMenuClick(MenuItem item) {
+        switch (item.getTitle().toString()) {
+            case "Settings" -> {
+                startActivity(new Intent(this.getActivity(), SettingsActivity.class));
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
     }
 }

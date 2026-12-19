@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <EditTextPreference
+        app:key="homepage_url"
+        app:title="Homepage URL"
+        app:defaultValue="https://farfalle.sowgro.net/home/"
+        app:useSimpleSummaryProvider="true"/>
+
+    <EditTextPreference
+        app:key="newtab_url"
+        app:title="New Tab URL"
+        app:defaultValue="https://google.com/"
+        app:useSimpleSummaryProvider="true"/>
+
+    <EditTextPreference
+        app:key="search_engine_url"
+        app:title="Search Engine URL"
+        app:defaultValue="https://google.com/search?q="
+        app:useSimpleSummaryProvider="true"/>
+</androidx.preference.PreferenceScreen>

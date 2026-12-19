@@ -1,11 +1,14 @@
 package net.sowgro.farfalle;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
 import androidx.annotation.NonNull;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -16,9 +19,11 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 public class FooterAdapter extends RecyclerView.Adapter<FooterAdapter.ViewHolder> {
 
     private final TabService tabs;
+    private final SharedPreferences pref;
 
-    public FooterAdapter() {
+    public FooterAdapter(Context context) {
         tabs = TabService.INSTANCE;
+        pref = PreferenceManager.getDefaultSharedPreferences(context);
     }
 
     @NonNull
@@ -32,7 +37,7 @@ public class FooterAdapter extends RecyclerView.Adapter<FooterAdapter.ViewHolder
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.button.setOnClickListener((a) -> {
-            TabFragment t = new TabFragment(a.getContext(), TabFragment.HOME_PAGE);
+            TabFragment t = new TabFragment(a.getContext(), pref.getString("newtab_url", null));
             int pos = tabs.addTab(t);
             tabs.setSelectedIndex(pos);
             tabs.scrollToIndex(pos);
