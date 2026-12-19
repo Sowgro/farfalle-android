@@ -1,13 +1,14 @@
 package net.sowgro.farfalle;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.widget.EditText;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
@@ -15,6 +16,8 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.appbar.MaterialToolbar;
+
+import net.sowgro.farfalle.databinding.DialogProfileBinding;
 
 import java.util.List;
 
@@ -81,10 +84,11 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         private void showAddDialog() {
-            EditText input = new EditText(requireContext());
-            new AlertDialog.Builder(requireContext())
+            DialogProfileBinding binding = DialogProfileBinding.inflate(getLayoutInflater());
+            EditText input = binding.profileName;
+            AlertDialog addDialog = new AlertDialog.Builder(requireContext())
                     .setTitle("Add profile")
-                    .setView(input)
+                    .setView(binding.getRoot())
                     .setPositiveButton("Add", (dialog, which) -> {
                         String text = input.getText().toString().trim();
                         if (!text.isEmpty()) {
@@ -93,15 +97,20 @@ public class SettingsActivity extends AppCompatActivity {
                         }
                     })
                     .setNegativeButton("Cancel", null)
-                    .show();
+                    .create();
+
+            input.requestFocus();
+            addDialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+            addDialog.show();
         }
 
         private void showEditDialog(Profile profile) {
-            EditText input = new EditText(requireContext());
+            DialogProfileBinding binding = DialogProfileBinding.inflate(getLayoutInflater());
+            EditText input = binding.profileName;
             input.setText(profile.getTitle());
             new AlertDialog.Builder(requireContext())
                     .setTitle("Edit profile")
-                    .setView(input)
+                    .setView(binding.getRoot())
                     .setPositiveButton("Save", (dialog, which) -> {
                         String text = input.getText().toString().trim();
                         if (!text.isEmpty()) {
